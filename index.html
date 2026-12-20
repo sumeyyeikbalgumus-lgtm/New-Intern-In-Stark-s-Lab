@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Intern In Stark’s Lab</title>
+  <link rel="icon" type="image/jpeg" href="stark-icon.jpg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <section id="entryScreen" class="entry-screen">
+    <div class="entry-backdrop"></div>
+
+    <div class="entry-panel">
+      <div class="entry-header">
+        <span class="hud-tag">SECURITY CHECK // LEVEL 01</span>
+        <h1>New Intern In Stark’s Lab</h1>
+      </div>
+
+      <div class="entry-controls">
+        <div class="gender-switch">
+          <button type="button" class="gender-btn active" data-gender="female">Female</button>
+          <button type="button" class="gender-btn" data-gender="male">Male</button>
+        </div>
+
+        <input
+          id="internNameInput"
+          type="text"
+          maxlength="22"
+          placeholder="Enter your name..."
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="badge-wrap">
+        <img id="badgeImage" src="female-entrence-card.png" alt="Stark Lab Intern Card" />
+        <span id="badgeNameOverlay" class="badge-name-overlay">NEW INTERN</span>
+      </div>
+
+      <button id="enterLabBtn" class="enter-btn" type="button">
+        Access Lab with Badge
+      </button>
+    </div>
+
+    <div id="accessOverlay" class="access-overlay hidden">
+      <div class="access-box">
+        <div class="access-status">ACCESS ACCEPTED</div>
+        <p id="accessSubtext">Access has been granted. Opening lab doors...</p>
+        <div class="access-audio-tag">AUDIO // F.R.I.D.A.Y.</div>
+      </div>
+    </div>
+  </section>
+
+  <main id="labScreen" class="lab-screen hidden">
+    <header class="lab-topbar">
+      <div>
+        <span class="hud-tag">PROTOCOL: NEW INTERN</span>
+        <div class="lab-title">Stark’s Lab — Main Bay</div>
+      </div>
+
+      <div class="metrics">
+        <span class="metric-pill">TRUST: <strong id="trustVal">50</strong></span>
+        <span class="metric-pill chaos">CHAOS: <strong id="chaosVal">0</strong></span>
+      </div>
+
+      <div class="topbar-right">
+        <span id="activeInternBadge" class="intern-pill">INTERN: ROOKIE</span>
+        <button id="muteBtn" class="ghost-btn" type="button">Sound: ON</button>
+        <button id="langBtn" class="ghost-btn" type="button">EN / TR</button>
+        <button id="labViewBtn" class="ghost-btn" type="button">Lab View</button>
+        <button id="lockBtn" class="ghost-btn" type="button">Lock / Badge</button>
+      </div>
+    </header>
+
+    <div class="lab-grid">
+      <section class="stage-col">
+        <div id="sceneBox" class="scene-box">
+          <div id="dimOverlay" class="dim-overlay"></div>
+
+          <button id="hotspotBtn" class="hotspot-btn hidden" type="button">
+            <img id="hotspotImg" src="" alt="Task hotspot" />
+            <span id="hotspotLabel">Action</span>
+          </button>
+
+          <div id="reactorHud" class="reactor-hud hidden">
+            <div class="reactor-top">
+              <span id="reactorStatus">CORE HARMONICS: STANDBY</span>
+              <span id="reactorPct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="reactorBar" class="progress-fill"></div>
+            </div>
+            <div class="reactor-actions">
+              <button id="calibrateBtn" class="action-btn" type="button">Calibrate Core</button>
+              <button id="ventBtn" class="danger-btn hidden" type="button">Manual Vent Override</button>
+            </div>
+          </div>
+
+          <div id="dialogueHud" class="dialogue-hud hidden">
+            <div class="dialogue-body">
+              <img id="dialogueAvatar" src="pepper-potts.png" alt="Pepper Potts" class="dialogue-avatar" />
+              <div class="dialogue-content">
+                <div class="dialogue-header">
+                  <span id="dialogueSpeaker">PEPPER POTTS</span>
+                  <span id="dialogueTag" class="mood-tag">TOWER COMMS</span>
+                </div>
+                <p id="dialoguePrompt" class="dialogue-prompt"></p>
+              </div>
+            </div>
+            <div id="dialogueChoices" class="dialogue-choices"></div>
+          </div>
+
+          <div id="statusToast" class="status-toast hidden"></div>
+        </div>
+      </section>
+
+      <aside class="side-col">
+        <div class="tasks-card">
+          <div class="tasks-head">
+            <h2>Tasks</h2>
+            <span id="taskCounter">0 / 6</span>
+          </div>
+          <ul id="taskList" class="task-list"></ul>
+        </div>
+      </aside>
+    </div>
+
+    <div id="tonyWidget" class="tony-widget">
+      <div id="tonyPopover" class="tony-popover hidden">
+        <div class="tony-card">
+          <img src="stark-pose.png" alt="Tony Stark" class="tony-pose" />
+          <div class="tony-dialogue">
+            <div class="tony-meta">
+              <span class="tony-speaker">TONY STARK</span>
+              <span id="tonyMood" class="mood-tag">SKEPTICAL</span>
+            </div>
+            <p id="tonyMessage"></p>
+            <p id="tonyRule" class="tony-rule"></p>
+          </div>
+        </div>
+      </div>
+
+      <button id="tonyTriggerBtn" class="tony-orb-btn" type="button" aria-label="Call Tony Stark">
+        <img src="stark-icon.png" alt="Stark Icon" />
+        <span id="tonyAlertDot" class="alert-dot hidden"></span>
+      </button>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
