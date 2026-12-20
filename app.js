@@ -369,4 +369,625 @@ const TASKS = [
         speaker: "PEPPER POTTS",
         tag: "TOWER COMMS",
         prompt: "“Tony’s invoice is three hours late and the board is asking. What did you tell him?”",
-        rule
+        rule: "Rule: Don’t cover up a missing signature unless you want chaos.",
+        startQuote: "Pepper’s on the line. Keep it smooth—and don’t sell me out.",
+        doneQuote: "Surviving Pepper counts as a real skill around here.",
+        choices: [
+          {
+            label: "Log the delay & ask for a 10-minute window",
+            mood: "APPROVING",
+            tonyReply: "Fine. Grown-up answer. Don’t make a habit of it."
+          },
+          {
+            label: "Blame the coffee machine & hang up",
+            mood: "SHOCKED",
+            tonyReply: "You blamed my espresso?! Pepper is going to audit my soul."
+          }
+        ]
+      },
+      tr: {
+        title: "Pepper’ın onayını yönet",
+        speaker: "PEPPER POTTS",
+        tag: "KULE İLETİŞİMİ",
+        prompt: "“Tony’nin faturası üç saat gecikti ve yönetim soruyor. Ona ne dedin?”",
+        rule: "Kural: Kaos istemiyorsan eksik imzayı örtbas etme.",
+        startQuote: "Pepper hatta. İdare et—ve beni satma.",
+        doneQuote: "Pepper’dan sağ çıkmak burada gerçek bir yetenek sayılır.",
+        choices: [
+          {
+            label: "Gecikmeyi kaydet ve 10 dakika süre iste",
+            mood: "ONAYLAYAN",
+            tonyReply: "Tamam. Olgun cevap. Alışkanlık haline getirme."
+          },
+          {
+            label: "Kahve makinesini suçla ve kapat",
+            mood: "ŞOKTA",
+            tonyReply: "Espressomu mu suçladın?! Pepper ruhumu denetleyecek."
+          }
+        ]
+      }
+    }
+  },
+  {
+    id: "reactor",
+    type: "choice",
+    scene: ASSETS.reactorScene,
+    avatar: null,
+    done: false,
+    choicesMeta: [
+      { trustDelta: 15, chaosDelta: -6, popup: false, absurd: false },
+      { trustDelta: -18, chaosDelta: 32, popup: true, absurd: true }
+    ],
+    i18n: {
+      en: {
+        title: "Calibrate the arc core",
+        speaker: "ARC CORE",
+        tag: "TRUST / CHAOS",
+        prompt: "Voltage is climbing near the threshold. Pick your containment move.",
+        rule: "Rule: Stop pressing when the spike hits and use Manual Vent Override.",
+        startQuote: "Core harmonics are drifting. Don’t melt my floor.",
+        doneQuote: "Crisis averted. Barely didn’t vaporize the bay—fair recovery.",
+        choices: [
+          {
+            label: "Run safe harmonic dampener & stabilize",
+            mood: "RELIEVED",
+            tonyReply: "Clean stabilization. Maybe you won’t vaporize the bay after all."
+          },
+          {
+            label: "Overclock core to 120% for ‘science’",
+            mood: "PANIC",
+            tonyReply: "WHOA! Stop touching the core—hit Manual Vent Override right now!"
+          }
+        ]
+      },
+      tr: {
+        title: "Ark çekirdeğini kalibre et",
+        speaker: "ARK ÇEKİRDEĞİ",
+        tag: "GÜVEN / KAOS",
+        prompt: "Voltaj sınırın üzerine çıkıyor. Müdahale seçeneğini belirle.",
+        rule: "Kural: Dalgalanma vurduğunda dur ve Manuel Tahliye kullan.",
+        startQuote: "Çekirdek harmonikleri kayıyor. Zeminimi eritme.",
+        doneQuote: "Kriz atlatıldı. Bölmeyi az kalsın buharlaştırmıyordun—fena değil.",
+        choices: [
+          {
+            label: "Güvenli harmonik sönümleyiciyi aç ve sabitle",
+            mood: "RAHATLAMİŞ",
+            tonyReply: "Temiz sabitleme. Belki de bölmeyi buharlaştırmazsın."
+          },
+          {
+            label: "‘Bilim uğruna’ çekirdeği %120’ye zorla",
+            mood: "PANİK",
+            tonyReply: "HEY! Çekirdeğe dokunmayı bırak—hemen Manuel Tahliye’ye bas!"
+          }
+        ]
+      }
+    }
+  }
+];
+
+const entryScreen = document.getElementById("entryScreen");
+const labScreen = document.getElementById("labScreen");
+const accessOverlay = document.getElementById("accessOverlay");
+const accessSubtext = document.getElementById("accessSubtext");
+
+const genderButtons = document.querySelectorAll(".gender-btn");
+const internNameInput = document.getElementById("internNameInput");
+const badgeImage = document.getElementById("badgeImage");
+const badgeNameOverlay = document.getElementById("badgeNameOverlay");
+const enterLabBtn = document.getElementById("enterLabBtn");
+
+const activeInternBadge = document.getElementById("activeInternBadge");
+const muteBtn = document.getElementById("muteBtn");
+const langBtn = document.getElementById("langBtn");
+const labViewBtn = document.getElementById("labViewBtn");
+const lockBtn = document.getElementById("lockBtn");
+
+const sceneBox = document.getElementById("sceneBox");
+const hotspotBtn = document.getElementById("hotspotBtn");
+const statusToast = document.getElementById("statusToast");
+
+const reactorHud = document.getElementById("reactorHud");
+const reactorBar = document.getElementById("reactorBar");
+const calibrateBtn = document.getElementById("calibrateBtn");
+const ventBtn = document.getElementById("ventBtn");
+
+const dialogueHud = document.getElementById("dialogueHud");
+const dialogueAvatar = document.getElementById("dialogueAvatar");
+const dialogueSpeaker = document.getElementById("dialogueSpeaker");
+const dialogueTag = document.getElementById("dialogueTag");
+const dialoguePrompt = document.getElementById("dialoguePrompt");
+const dialogueChoices = document.getElementById("dialogueChoices");
+
+const tonyPopover = document.getElementById("tonyPopover");
+const tonyTriggerBtn = document.getElementById("tonyTriggerBtn");
+const tonyAlertDot = document.getElementById("tonyAlertDot");
+const tonyMood = document.getElementById("tonyMood");
+const tonyMessage = document.getElementById("tonyMessage");
+const tonyRule = document.getElementById("tonyRule");
+
+const taskList = document.getElementById("taskList");
+const taskCounter = document.getElementById("taskCounter");
+
+const fridayAudio = new Audio(ASSETS.fridayAudio);
+fridayAudio.preload = "auto";
+fridayAudio.volume = 0.9;
+fridayAudio.loop = false;
+
+let currentLang = "en";
+let selectedGender = "female";
+let internName = "Rookie";
+let trust = 50;
+let chaos = 0;
+let activeTaskId = null;
+let isBusy = false;
+let isMuted = false;
+let welcomePlayedThisEntry = false;
+let calibrationTimer = null;
+let tonyHideTimer = null;
+let isTonyOpen = false;
+let lastTonyContext = null;
+let pendingFollowUp = null;
+let endingShown = null;
+
+function getTaskCopy(task) {
+  return task.i18n[currentLang] || task.i18n.en;
+}
+
+function preloadCards() {
+  [ASSETS.femaleCard, ASSETS.maleCard].forEach((src) => {
+    const img = new Image();
+    img.src = src;
+  });
+}
+
+function playFridayWelcomeOnce() {
+  if (isMuted || welcomePlayedThisEntry) return;
+  welcomePlayedThisEntry = true;
+  fridayAudio.currentTime = 0;
+  fridayAudio.play().catch(() => {
+    welcomePlayedThisEntry = false;
+  });
+}
+
+fridayAudio.addEventListener("ended", () => {
+  fridayAudio.currentTime = 0;
+});
+
+function openTony({ autoHideMs = 0, absurd = false } = {}) {
+  clearTimeout(tonyHideTimer);
+  isTonyOpen = true;
+  tonyPopover.classList.remove("hidden");
+  tonyAlertDot.classList.add("hidden");
+  tonyTriggerBtn.classList.toggle("is-alert", absurd);
+
+  if (autoHideMs > 0) {
+    tonyHideTimer = setTimeout(() => closeTony(), autoHideMs);
+  }
+}
+
+function closeTony() {
+  clearTimeout(tonyHideTimer);
+  isTonyOpen = false;
+  tonyPopover.classList.add("hidden");
+  tonyTriggerBtn.classList.remove("is-alert");
+}
+
+function formatTonyQuote(quote) {
+  return currentLang === "tr" ? `«${quote}»` : `“${quote}”`;
+}
+
+function setTony(mood, quote, rule, options = {}, context = null) {
+  if (context) lastTonyContext = context;
+  tonyMood.textContent = mood;
+  tonyMessage.textContent = formatTonyQuote(quote);
+  if (rule !== undefined) tonyRule.textContent = rule;
+
+  if (options.popup) {
+    openTony({
+      autoHideMs: options.autoHideMs ?? 4500,
+      absurd: Boolean(options.absurd)
+    });
+  } else if (!isTonyOpen) {
+    tonyAlertDot.classList.remove("hidden");
+  }
+}
+
+function syncMetricsDom() {
+  const t = I18N[currentLang];
+  const metricPills = document.querySelectorAll(".metrics .metric-pill");
+  if (metricPills[0]) {
+    metricPills[0].innerHTML = `${t.trustLabel}: <strong id="trustVal">${trust}</strong>`;
+  }
+  if (metricPills[1]) {
+    metricPills[1].innerHTML = `${t.chaosLabel}: <strong id="chaosVal">${chaos}</strong>`;
+  }
+}
+
+function ensureEndingOverlay() {
+  let el = document.getElementById("endingOverlay");
+  if (el) return el;
+
+  el = document.createElement("div");
+  el.id = "endingOverlay";
+  el.className = "ending-overlay hidden";
+  el.innerHTML = `
+    <div class="ending-card">
+      <div class="ending-tag" id="endingTag"></div>
+      <h2 class="ending-title" id="endingTitle"></h2>
+      <p class="ending-sub" id="endingSub"></p>
+      <div class="ending-actions">
+        <button type="button" class="ending-btn primary" id="endingRetryBtn"></button>
+        <button type="button" class="ending-btn ghost" id="endingStayBtn"></button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(el);
+
+  el.querySelector("#endingStayBtn").addEventListener("click", () => {
+    el.classList.add("hidden");
+  });
+
+  el.querySelector("#endingRetryBtn").addEventListener("click", () => {
+    trust = 50;
+    chaos = 0;
+    endingShown = null;
+    TASKS.forEach((t) => (t.done = false));
+    syncMetricsDom();
+    renderTasks();
+    el.classList.add("hidden");
+    showLabView();
+  });
+
+  return el;
+}
+
+function showEndingOverlay(type) {
+  const el = ensureEndingOverlay();
+  const c = ENDING_COPY[currentLang] || ENDING_COPY.en;
+  const isFired = type === "fired";
+
+  el.classList.toggle("is-fired", isFired);
+  el.classList.toggle("is-hired", !isFired);
+  el.querySelector("#endingTag").textContent = isFired
+    ? `CHAOS ${chaos} // HR TERMINATION`
+    : `TRUST ${trust} // CLEARANCE GRANTED`;
+  el.querySelector("#endingTitle").textContent = isFired ? c.firedTitle : c.hiredTitle;
+  el.querySelector("#endingSub").textContent = isFired ? c.firedSub : c.hiredSub;
+  el.querySelector("#endingRetryBtn").textContent = c.retryBtn;
+  el.querySelector("#endingStayBtn").textContent = c.stayBtn;
+
+  closeTony();
+  el.classList.remove("hidden");
+}
+
+function updateMetrics(trustDelta = 0, chaosDelta = 0) {
+  trust = Math.max(0, Math.min(100, trust + trustDelta));
+  chaos = Math.max(0, chaos + chaosDelta);
+  syncMetricsDom();
+
+  if (chaos >= 100 && endingShown !== "fired") {
+    endingShown = "fired";
+    showEndingOverlay("fired");
+  } else if (trust >= 100 && endingShown !== "hired") {
+    endingShown = "hired";
+    showEndingOverlay("hired");
+  }
+}
+
+function resetStageOverlays() {
+  clearInterval(calibrationTimer);
+  pendingFollowUp = null;
+  hotspotBtn?.classList.add("hidden");
+  reactorHud?.classList.add("hidden");
+  dialogueHud?.classList.add("hidden");
+  statusToast?.classList.add("hidden");
+  ventBtn?.classList.add("hidden");
+  sceneBox.classList.remove("is-dimmed", "is-emergency");
+  reactorBar?.classList.remove("is-danger", "is-done");
+}
+
+function showLabView() {
+  const t = I18N[currentLang];
+  activeTaskId = null;
+  isBusy = false;
+  resetStageOverlays();
+  sceneBox.style.backgroundImage = `url("${ASSETS.labBg}")`;
+  setTony("BRIEFING", t.briefing(internName), t.briefingRule, {}, { kind: "briefing" });
+}
+
+function renderTasks() {
+  const t = I18N[currentLang];
+  const completed = TASKS.filter((item) => item.done).length;
+  taskCounter.textContent = `${completed} / ${TASKS.length}`;
+
+  taskList.innerHTML = TASKS.map((task) => {
+    const copy = getTaskCopy(task);
+    return `
+      <li class="task-item ${task.done ? "done" : ""}">
+        <span>${task.done ? "✓ " : ""}${copy.title}</span>
+        <button class="task-btn" type="button" data-task="${task.id}">
+          ${task.done ? t.replayBtn : t.goBtn}
+        </button>
+      </li>
+    `;
+  }).join("");
+}
+
+function renderChoiceHud(task) {
+  const t = I18N[currentLang];
+  const copy = getTaskCopy(task);
+  dialogueSpeaker.textContent = copy.speaker;
+  dialogueTag.textContent = copy.tag;
+
+  if (dialogueAvatar) {
+    if (task.avatar) {
+      dialogueAvatar.src = task.avatar;
+      dialogueAvatar.classList.remove("hidden");
+    } else {
+      dialogueAvatar.removeAttribute("src");
+      dialogueAvatar.classList.add("hidden");
+    }
+  }
+
+  if (pendingFollowUp && pendingFollowUp.taskId === task.id) {
+    const choiceCopy = copy.choices[pendingFollowUp.choiceIndex];
+    dialoguePrompt.textContent = choiceCopy?.followUp || copy.prompt;
+    dialogueChoices.innerHTML = `
+      <button class="choice-btn" type="button" data-choice="${pendingFollowUp.choiceIndex}">
+        ${t.continueComms}
+      </button>
+    `;
+  } else {
+    dialoguePrompt.textContent = copy.prompt;
+    dialogueChoices.innerHTML = copy.choices
+      .map((choice, idx) => {
+        const meta = task.choicesMeta[idx];
+        const deltaLabel =
+          meta.chaosDelta > 0
+            ? `${t.chaosLabel} +${meta.chaosDelta}`
+            : meta.chaosDelta === 0
+              ? `${t.chaosLabel} 0`
+              : `${t.trustLabel} +${meta.trustDelta}`;
+        return `
+          <button class="choice-btn" type="button" data-choice="${idx}">
+            <span>${choice.label}</span>
+            <small style="display:block;opacity:.8;margin-top:2px;">${deltaLabel}</small>
+          </button>
+        `;
+      })
+      .join("");
+  }
+
+  dialogueHud.classList.remove("hidden");
+}
+
+function startTask(taskId) {
+  const t = I18N[currentLang];
+  const task = TASKS.find((item) => item.id === taskId);
+  if (!task) return;
+
+  if (isBusy && activeTaskId !== task.id) {
+    updateMetrics(-4, 8);
+    setTony(
+      t.busyMood,
+      t.busyTony,
+      undefined,
+      { popup: true, absurd: true, autoHideMs: 4500 },
+      { kind: "busy" }
+    );
+    return;
+  }
+
+  activeTaskId = task.id;
+  isBusy = false;
+  resetStageOverlays();
+
+  const copy = getTaskCopy(task);
+  sceneBox.style.backgroundImage = `url("${task.scene}")`;
+  setTony("FOCUSED", copy.startQuote, copy.rule, {}, { kind: "taskStart", taskId: task.id });
+
+  setTimeout(() => {
+    if (activeTaskId !== task.id) return;
+    sceneBox.classList.add("is-dimmed");
+    renderChoiceHud(task);
+  }, 450);
+}
+
+function handleChoice(choiceIndex) {
+  const t = I18N[currentLang];
+  const task = TASKS.find((item) => item.id === activeTaskId);
+  if (!task) return;
+
+  const meta = task.choicesMeta[choiceIndex];
+  const copy = getTaskCopy(task);
+  const choiceCopy = copy.choices[choiceIndex];
+  if (!meta || !choiceCopy) return;
+
+  if (choiceCopy.followUp && !(pendingFollowUp && pendingFollowUp.taskId === task.id)) {
+    pendingFollowUp = { taskId: task.id, choiceIndex };
+    if (!isTonyOpen) {
+      tonyAlertDot.classList.remove("hidden");
+    }
+    renderChoiceHud(task);
+    return;
+  }
+
+  pendingFollowUp = null;
+  task.done = true;
+  dialogueHud.classList.add("hidden");
+  updateMetrics(meta.trustDelta, meta.chaosDelta);
+  statusToast.textContent = t.commsLogged;
+  statusToast.classList.remove("hidden");
+
+  setTony(
+    choiceCopy.mood,
+    choiceCopy.tonyReply,
+    copy.doneQuote,
+    { popup: meta.popup, absurd: meta.absurd, autoHideMs: 5000 },
+    { kind: "choiceReply", taskId: task.id, choiceIndex }
+  );
+  renderTasks();
+}
+
+function applyLanguage() {
+  const t = I18N[currentLang];
+  document.documentElement.lang = currentLang;
+
+  if (langBtn) langBtn.textContent = t.langBtn;
+  const entryTag = document.querySelector(".entry-header .hud-tag");
+  const entryH1 = document.querySelector(".entry-header h1");
+  const protocolTag = document.querySelector(".lab-topbar .hud-tag");
+  const labTitleEl = document.querySelector(".lab-title");
+  const tasksH2 = document.querySelector(".tasks-head h2");
+  const audioTagEl = document.querySelector(".access-audio-tag");
+  const accessStatusEl = document.querySelector(".access-status");
+
+  if (entryTag) entryTag.textContent = t.hudTagEntry;
+  if (entryH1) entryH1.textContent = t.entryTitle;
+  if (audioTagEl) audioTagEl.textContent = t.audioTag;
+  if (accessStatusEl) accessStatusEl.textContent = t.accessStatus;
+  if (protocolTag) protocolTag.textContent = t.protocolTag;
+  if (labTitleEl) labTitleEl.textContent = t.labTitle;
+  if (tasksH2) tasksH2.textContent = t.tasksTitle;
+
+  genderButtons.forEach((btn) => {
+    btn.textContent = btn.dataset.gender === "male" ? t.male : t.female;
+  });
+
+  internNameInput.placeholder = t.namePlaceholder;
+  if (!internNameInput.value.trim()) {
+    badgeNameOverlay.textContent = t.badgeDefault;
+  }
+
+  enterLabBtn.textContent = t.enterBtn;
+  muteBtn.textContent = isMuted ? t.soundOff : t.soundOn;
+  labViewBtn.textContent = t.labViewBtn;
+  lockBtn.textContent = t.lockBtn;
+  if (calibrateBtn) calibrateBtn.textContent = t.calibrateBtn;
+  if (ventBtn) ventBtn.textContent = t.ventBtn;
+
+  syncMetricsDom();
+  activeInternBadge.textContent = `${t.internPrefix}: ${internName.toUpperCase()}`;
+
+  if (accessOverlay && !accessOverlay.classList.contains("hidden")) {
+    accessSubtext.textContent = t.accessVerified(internName);
+  }
+
+  renderTasks();
+
+  if (activeTaskId && !dialogueHud.classList.contains("hidden")) {
+    const activeTask = TASKS.find((item) => item.id === activeTaskId);
+    if (activeTask) renderChoiceHud(activeTask);
+  }
+
+  const endingEl = document.getElementById("endingOverlay");
+  if (endingEl && !endingEl.classList.contains("hidden") && endingShown) {
+    showEndingOverlay(endingShown);
+  }
+
+  if (lastTonyContext && !labScreen.classList.contains("hidden")) {
+    if (lastTonyContext.kind === "briefing") {
+      setTony("BRIEFING", t.briefing(internName), t.briefingRule);
+    } else if (lastTonyContext.kind === "welcome") {
+      setTony(t.welcomeMood, t.welcomeTony(internName), t.welcomeRule);
+    } else if (lastTonyContext.kind === "busy") {
+      setTony(t.busyMood, t.busyTony);
+    } else if (lastTonyContext.kind === "taskStart") {
+      const task = TASKS.find((item) => item.id === lastTonyContext.taskId);
+      const copy = task ? getTaskCopy(task) : null;
+      if (copy) setTony("FOCUSED", copy.startQuote, copy.rule);
+    } else if (lastTonyContext.kind === "choiceReply") {
+      const task = TASKS.find((item) => item.id === lastTonyContext.taskId);
+      const copy = task ? getTaskCopy(task) : null;
+      const choiceCopy = copy?.choices?.[lastTonyContext.choiceIndex];
+      if (copy && choiceCopy) {
+        setTony(choiceCopy.mood, choiceCopy.tonyReply, copy.doneQuote);
+      }
+    }
+  }
+}
+
+genderButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    genderButtons.forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedGender = btn.dataset.gender;
+    badgeImage.src = selectedGender === "male" ? ASSETS.maleCard : ASSETS.femaleCard;
+  });
+});
+
+internNameInput.addEventListener("input", () => {
+  const val = internNameInput.value.trim();
+  badgeNameOverlay.textContent = val ? val.toUpperCase() : I18N[currentLang].badgeDefault;
+});
+
+enterLabBtn.addEventListener("click", () => {
+  if (accessOverlay && !accessOverlay.classList.contains("hidden")) return;
+  const t = I18N[currentLang];
+  internName = internNameInput.value.trim() || "Rookie";
+
+  playFridayWelcomeOnce();
+  accessSubtext.textContent = t.accessVerified(internName);
+  accessOverlay.classList.remove("hidden");
+
+  setTimeout(() => {
+    accessOverlay.classList.add("hidden");
+    entryScreen.classList.add("hidden");
+    labScreen.classList.remove("hidden");
+    activeInternBadge.textContent = `${t.internPrefix}: ${internName.toUpperCase()}`;
+    showLabView();
+    setTony(
+      t.welcomeMood,
+      t.welcomeTony(internName),
+      t.welcomeRule,
+      { popup: true, autoHideMs: 4500 },
+      { kind: "welcome" }
+    );
+  }, 2200);
+});
+
+muteBtn.addEventListener("click", () => {
+  isMuted = !isMuted;
+  muteBtn.textContent = isMuted ? I18N[currentLang].soundOff : I18N[currentLang].soundOn;
+  if (isMuted) {
+    fridayAudio.pause();
+    fridayAudio.currentTime = 0;
+  }
+});
+
+langBtn?.addEventListener("click", () => {
+  currentLang = currentLang === "en" ? "tr" : "en";
+  applyLanguage();
+});
+
+tonyTriggerBtn.addEventListener("click", () => {
+  if (isTonyOpen) closeTony();
+  else openTony({ autoHideMs: 0, absurd: false });
+});
+
+taskList.addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-task]");
+  if (btn?.dataset.task) startTask(btn.dataset.task);
+});
+
+dialogueChoices.addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-choice]");
+  if (btn) handleChoice(Number(btn.dataset.choice));
+});
+
+labViewBtn.addEventListener("click", showLabView);
+
+lockBtn.addEventListener("click", () => {
+  fridayAudio.pause();
+  fridayAudio.currentTime = 0;
+  welcomePlayedThisEntry = false;
+  endingShown = null;
+  document.getElementById("endingOverlay")?.classList.add("hidden");
+  closeTony();
+  resetStageOverlays();
+  labScreen.classList.add("hidden");
+  entryScreen.classList.remove("hidden");
+});
+
+preloadCards();
+applyLanguage();
