@@ -408,6 +408,7 @@ const TASKS = [
       }
     }
   },
+  
   {
     id: "reactor",
     type: "choice",
@@ -416,7 +417,7 @@ const TASKS = [
     done: false,
     choicesMeta: [
       { trustDelta: 15, chaosDelta: -6, popup: false, absurd: false },
-      { trustDelta: -18, chaosDelta: 25, popup: true, absurd: true }
+      { trustDelta: -18, chaosDelta: 32, popup: true, absurd: true }
     ],
     i18n: {
       en: {
