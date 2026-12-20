@@ -240,13 +240,14 @@ const TASKS = [
     }
   },
   {
+  {
     id: "natasha_gossip",
     type: "choice",
     scene: ASSETS.meetingScene,
     avatar: ASSETS.natashaAvatar,
     done: false,
     choicesMeta: [
-      { trustDelta: -4, chaosDelta: 0, popup: true, absurd: false },
+      { trustDelta: -4, chaosDelta: 7, popup: true, absurd: false },
       { trustDelta: 14, chaosDelta: -3, popup: true, absurd: false }
     ],
     i18n: {
