@@ -239,7 +239,7 @@ const TASKS = [
       }
     }
   },
-  {
+  
   {
     id: "natasha_gossip",
     type: "choice",
